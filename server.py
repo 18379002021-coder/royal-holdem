@@ -338,6 +338,15 @@ class PokerRoom:
             "totalBuyIn": self.starting_stack,
             "rebuyCount": 0,
             "pendingRebuy": 0,
+            "handsPlayed": 0,
+            "handsWon": 0,
+            "vpipCount": 0,
+            "pfrCount": 0,
+            "threeBetOpp": 0,
+            "threeBetCount": 0,
+            "_vpipThisHand": False,
+            "_pfrThisHand": False,
+            "_threeBetOppThisHand": False,
             "cards": [],
             "folded": False,
             "allIn": False,
@@ -466,6 +475,11 @@ class PokerRoom:
         self.runout_next_time = 0.0
 
         for p in self.players:
+            if not p["busted"]:
+                p["handsPlayed"] = p.get("handsPlayed", 0) + 1
+            p["_vpipThisHand"] = False
+            p["_pfrThisHand"] = False
+            p["_threeBetOppThisHand"] = False
             p["cards"] = []
             p["folded"] = p["busted"]
             p["allIn"] = False
@@ -545,6 +559,22 @@ class PokerRoom:
             return False, "当前无法行动"
 
         to_call = max(0, self.current_bet - cur["roundBet"])
+
+        # Track preflop stats (VPIP / PFR / 3-bet)
+        if self.phase == "preflop":
+            if self.raise_count == 1 and not cur.get("_threeBetOppThisHand"):
+                cur["threeBetOpp"] = cur.get("threeBetOpp", 0) + 1
+                cur["_threeBetOppThisHand"] = True
+            if (action == "call" and to_call > 0) or action in ("raise", "allin"):
+                if not cur.get("_vpipThisHand"):
+                    cur["vpipCount"] = cur.get("vpipCount", 0) + 1
+                    cur["_vpipThisHand"] = True
+            if action in ("raise", "allin"):
+                if not cur.get("_pfrThisHand"):
+                    cur["pfrCount"] = cur.get("pfrCount", 0) + 1
+                    cur["_pfrThisHand"] = True
+                if self.raise_count == 1:
+                    cur["threeBetCount"] = cur.get("threeBetCount", 0) + 1
         if action == "fold":
             cur["folded"] = True
             cur["actedThisRound"] = True
@@ -668,6 +698,7 @@ class PokerRoom:
         winner["chips"] += won
         winner["isWinner"] = True
         winner["winAmount"] = won
+        winner["handsWon"] = winner.get("handsWon", 0) + 1
         winner["lastAction"] = f"赢得 ${won}"
         winner["lastActionType"] = "win"
         self.summary = {
@@ -724,6 +755,7 @@ class PokerRoom:
             p = self.find_player(pid)
             if not p:
                 continue
+            p["handsWon"] = p.get("handsWon", 0) + 1
             p["lastAction"] = f"赢得 ${amt}"
             p["lastActionType"] = "win"
             ws.append({
@@ -773,6 +805,8 @@ class PokerRoom:
             idx = (viewer_idx + offset) % n
             p = self.players[idx]
             show_cards = (p["id"] == viewer_id) or ((self.reveal_all or self.phase == "showdown") and not p["folded"])
+            hp = p.get("handsPlayed", 0)
+            opp = p.get("threeBetOpp", 0)
             proj_players.append({
                 "id": p["id"],
                 "seat": offset,
@@ -790,6 +824,16 @@ class PokerRoom:
                 "stackBB": round(p["chips"] / bb, 1),
                 "netChips": p["chips"] - p["totalBuyIn"],
                 "netBB": round((p["chips"] - p["totalBuyIn"]) / bb, 1),
+                "stats": {
+                    "handsPlayed": hp,
+                    "handsWon": p.get("handsWon", 0),
+                    "winRate": round(p.get("handsWon", 0) / hp * 100, 1) if hp > 0 else 0,
+                    "vpipPct": round(p.get("vpipCount", 0) / hp * 100, 1) if hp > 0 else 0,
+                    "pfrPct": round(p.get("pfrCount", 0) / hp * 100, 1) if hp > 0 else 0,
+                    "threeBetCount": p.get("threeBetCount", 0),
+                    "threeBetOpp": opp,
+                    "threeBetPct": round(p.get("threeBetCount", 0) / opp * 100, 1) if opp > 0 else 0,
+                },
                 "cards": p["cards"] if show_cards else ([{"r": 0, "s": "s"}, {"r": 0, "s": "s"}] if p["cards"] and not p["busted"] else []),
                 "hiddenCards": (not show_cards) and bool(p["cards"]),
                 "folded": p["folded"],
@@ -909,6 +953,18 @@ class PokerHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         parts = [p for p in parsed.path.split("/") if p]
+        if parsed.path == "/.well-known/assetlinks.json":
+            al_path = os.path.join(ROOT_DIR, "assetlinks.json")
+            if os.path.isfile(al_path):
+                with open(al_path, "rb") as f:
+                    blob = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(blob)))
+                self.end_headers()
+                self.wfile.write(blob)
+                return
+            return self.send_json(200, [])
         if parsed.path == "/download/app":
             zip_path = os.path.join(ROOT_DIR, "皇家德州-好友联机包.zip")
             if not os.path.isfile(zip_path):

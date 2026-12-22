@@ -488,13 +488,12 @@ html, body {
   animation: fadeSlideUp 0.25s ease;
 }
 
-/* ---------- Playing Cards (3D Flip Ready) ---------- */
+/* ---------- Playing Cards (Bulletproof 2D Face Swap — works in CSS rotate & all WebViews) ---------- */
 .poker-card {
   width: var(--card-w);
   height: var(--card-h);
   position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, opacity 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
   border-radius: 9px;
 }
 
@@ -510,22 +509,14 @@ html, body {
   border-radius: 10px;
 }
 
-.poker-card.is-flipped {
-  transform: rotateY(180deg);
-}
-
 .poker-card.dealing {
-  animation: dealCard 0.38s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  animation: dealCard 0.34s cubic-bezier(0.2, 0.85, 0.25, 1) both;
 }
 
 .poker-card.winning-card {
   transform: translateY(-7px);
   box-shadow: 0 0 0 2.5px var(--gold-bright), 0 0 24px rgba(242, 213, 134, 0.7), 0 12px 24px rgba(0, 0, 0, 0.55);
   z-index: 4;
-}
-
-.poker-card.is-flipped.winning-card {
-  transform: rotateY(180deg) translateY(-7px);
 }
 
 .poker-card.dimmed {
@@ -537,20 +528,50 @@ html, body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   overflow: hidden;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: opacity 0.2s ease, transform 0.25s ease;
 }
 
 /* Back of card */
 .card-back {
+  opacity: 1;
+  z-index: 2;
   background: linear-gradient(145deg, #7c1824 0%, #4e0f17 100%);
   border: 2.5px solid #f4f1ea;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4px;
+}
+
+.card-front {
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f2ea 62%, #e9e4d8 100%);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5px 6px;
+  color: #181a1f;
+}
+
+.poker-card.is-flipped .card-back {
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.poker-card.is-flipped .card-front {
+  opacity: 1;
+  z-index: 3;
+  transform: none;
+}
+
+.poker-card.is-flipped.winning-card {
+  transform: translateY(-7px);
 }
 
 .card-back-inner {
@@ -585,17 +606,6 @@ html, body {
 }
 
 /* Front of card */
-.card-front {
-  background: linear-gradient(155deg, #ffffff 0%, #f5f2ea 62%, #e9e4d8 100%);
-  border: 1px solid rgba(0, 0, 0, 0.16);
-  transform: rotateY(180deg);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 5px 6px;
-  color: #181a1f;
-}
-
 .card-front.suit-red {
   color: #c72834;
 }
@@ -824,16 +834,8 @@ html, body {
   transform: rotate(-5deg) translateX(5px);
 }
 
-.seat-cards .poker-card:first-child.is-flipped {
-  transform: rotate(-5deg) translateX(5px) rotateY(180deg);
-}
-
 .seat-cards .poker-card:last-child {
   transform: rotate(5deg) translateX(-5px);
-}
-
-.seat-cards .poker-card:last-child.is-flipped {
-  transform: rotate(5deg) translateX(-5px) rotateY(180deg);
 }
 
 .seat[data-pos="0"] .seat-cards .poker-card:hover {
@@ -3024,6 +3026,137 @@ html, body {
   body.is-playing .seat-style-tag { display: none; }
   body.is-playing .hud-btn-text { display: none; }
   body.is-playing .hud-btn-rebuy .hud-btn-text { display: inline; }
+}
+
+/* ---------- Clickable Seat & Player Stats Modal ---------- */
+.seat-card {
+  cursor: pointer;
+}
+
+.seat-card:hover {
+  border-color: rgba(242, 213, 134, 0.45);
+}
+
+.stats-card {
+  width: min(380px, 92vw);
+  gap: 14px;
+}
+
+.stats-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stats-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+  border: 2px solid var(--gold-bright);
+  flex-shrink: 0;
+}
+
+.stats-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stats-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stats-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.stats-sub {
+  font-size: 12px;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stats-meter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stats-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stats-meter-head strong {
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.stats-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.fill-win { background: linear-gradient(90deg, #2ea873, #66f0b0); }
+.fill-3bet { background: linear-gradient(90deg, #e05a47, #ff9966); }
+.fill-vpip { background: linear-gradient(90deg, #4b8dd9, #82c4ff); }
+.fill-pfr { background: linear-gradient(90deg, #c99732, #f2d586); }
+
+.stats-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stats-mini-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.stats-mini-box span {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.stats-mini-box strong {
+  font-size: 15px;
+  color: var(--gold-bright);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Animations ---------- */

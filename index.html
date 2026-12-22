@@ -512,6 +512,61 @@
     </div>
   </div>
 
+  <!-- Player Stats Popup (Click any avatar) -->
+  <div id="player-stats-modal" class="modal-backdrop hidden">
+    <div class="dialog-card stats-card">
+      <div class="dialog-header">
+        <h2>玩家数据面板</h2>
+        <button class="close-btn" data-close="player-stats-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="stats-profile-row">
+        <div id="stats-avatar" class="stats-avatar">墨</div>
+        <div class="stats-profile-info">
+          <div class="stats-name-row">
+            <span id="stats-name" class="stats-name">玩家</span>
+            <span id="stats-style" class="seat-style-tag">紧凶</span>
+          </div>
+          <span id="stats-stack" class="stats-sub">$5,000 (100.0 BB)</span>
+          <span id="stats-pnl" class="stats-sub bb-even">累计盈亏 0.0 BB</span>
+        </div>
+      </div>
+
+      <div class="stats-meters">
+        <div class="stats-meter-item">
+          <div class="stats-meter-head"><span>胜率 (Win Rate)</span><strong id="stats-winrate">0.0%</strong></div>
+          <div class="stats-bar"><div id="bar-winrate" class="stats-bar-fill fill-win" style="width:0%"></div></div>
+        </div>
+        <div class="stats-meter-item">
+          <div class="stats-meter-head"><span>3-Bet 频率</span><strong id="stats-3bet">0.0%</strong></div>
+          <div class="stats-bar"><div id="bar-3bet" class="stats-bar-fill fill-3bet" style="width:0%"></div></div>
+        </div>
+        <div class="stats-meter-item">
+          <div class="stats-meter-head"><span>入池率 (VPIP)</span><strong id="stats-vpip">0.0%</strong></div>
+          <div class="stats-bar"><div id="bar-vpip" class="stats-bar-fill fill-vpip" style="width:0%"></div></div>
+        </div>
+        <div class="stats-meter-item">
+          <div class="stats-meter-head"><span>翻前加注率 (PFR)</span><strong id="stats-pfr">0.0%</strong></div>
+          <div class="stats-bar"><div id="bar-pfr" class="stats-bar-fill fill-pfr" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="stats-mini-grid">
+        <div class="stats-mini-box">
+          <span>已玩局数</span>
+          <strong id="stats-hands">0</strong>
+        </div>
+        <div class="stats-mini-box">
+          <span>获胜局数</span>
+          <strong id="stats-wins">0</strong>
+        </div>
+        <div class="stats-mini-box">
+          <span>3-Bet 次数</span>
+          <strong id="stats-3bet-cnt">0</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div id="settings-modal" class="modal-backdrop hidden">
     <div class="dialog-card settings-card">

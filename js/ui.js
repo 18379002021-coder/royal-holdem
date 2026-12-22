@@ -600,9 +600,11 @@
         seat.appendChild(cardsWrap);
       }
 
-      // Player pill card
+      // Player pill card (clickable to inspect player's Win Rate & 3-Bet%)
       const card = document.createElement('div');
       card.className = 'seat-card';
+      card.title = '点击查看该玩家胜率与 3-Bet 频率';
+      card.addEventListener('click', () => openPlayerStats(p));
 
       const avatar = document.createElement('div');
       avatar.className = 'seat-avatar';
@@ -665,7 +667,7 @@
     });
   }
 
-  // ---------- Render Community Cards ----------
+  // ---------- Render Community Cards (ALWAYS face-up immediately) ----------
   function renderBoard(snap) {
     const slots = $$('#community-cards .card-slot');
     const winKeys = new Set(snap.summary?.winningCardKeys || []);
@@ -681,38 +683,66 @@
       const key = HandEvaluator.cardKey(card);
       const isWinning = hasShowdownHighlight && winKeys.has(key);
       const isDimmed = hasShowdownHighlight && !isWinning;
-
-      // Only animate flip for newly dealt board cards
       const isNewCard = i >= lastRenderedBoardLen;
-      if (isNewCard) {
+
+      if (isNewCard || !slot.querySelector('.poker-card')) {
         slot.innerHTML = '';
         const cardEl = createCardElement(card, {
-          faceUp: false,
-          dealing: true,
+          faceUp: true,
+          dealing: isNewCard,
           winning: isWinning,
           dimmed: isDimmed
         });
+        if (isNewCard) {
+          cardEl.style.animationDelay = `${(i - lastRenderedBoardLen) * 90}ms`;
+        }
         slot.appendChild(cardEl);
-        setTimeout(() => {
-          cardEl.classList.add('is-flipped');
-        }, 70 + (i - lastRenderedBoardLen) * 140);
       } else {
         const existing = slot.querySelector('.poker-card');
-        if (existing) {
-          existing.classList.toggle('winning-card', isWinning);
-          existing.classList.toggle('dimmed', isDimmed);
-        } else {
-          slot.innerHTML = '';
-          slot.appendChild(createCardElement(card, {
-            faceUp: true,
-            winning: isWinning,
-            dimmed: isDimmed
-          }));
-        }
+        existing.classList.add('is-flipped');
+        existing.classList.toggle('winning-card', isWinning);
+        existing.classList.toggle('dimmed', isDimmed);
       }
     });
 
     lastRenderedBoardLen = snap.board.length;
+  }
+
+  // ---------- Clickable Player Stats Modal ----------
+  function openPlayerStats(p) {
+    if (!p) return;
+    const st = p.stats || {
+      handsPlayed: 0, handsWon: 0, winRate: 0,
+      vpipPct: 0, pfrPct: 0, threeBetCount: 0, threeBetOpp: 0, threeBetPct: 0
+    };
+    const avatarEl = $('#stats-avatar');
+    avatarEl.textContent = p.avatar || '?';
+    avatarEl.style.background = p.color || 'linear-gradient(145deg,#2d3e52,#17212c)';
+    $('#stats-name').textContent = p.name;
+    $('#stats-style').textContent = p.isHero ? '你' : (p.styleName || '好友');
+    $('#stats-stack').textContent = p.busted ? '已出局 (0 BB)' : `${formatMoney(p.chips)} (${(p.stackBB ?? 0).toFixed(1)} BB)`;
+
+    const pnlEl = $('#stats-pnl');
+    pnlEl.textContent = `累计盈亏 ${formatBB(p.netBB ?? 0, true)}`;
+    pnlEl.className = `stats-sub ${bbColorClass(p.netBB ?? 0)}`;
+
+    $('#stats-winrate').textContent = `${st.winRate.toFixed(1)}%`;
+    $('#bar-winrate').style.width = `${Math.min(100, st.winRate)}%`;
+
+    $('#stats-3bet').textContent = st.threeBetOpp > 0 ? `${st.threeBetPct.toFixed(1)}% (${st.threeBetCount}/${st.threeBetOpp})` : '0.0%';
+    $('#bar-3bet').style.width = `${Math.min(100, st.threeBetPct)}%`;
+
+    $('#stats-vpip').textContent = `${st.vpipPct.toFixed(1)}%`;
+    $('#bar-vpip').style.width = `${Math.min(100, st.vpipPct)}%`;
+
+    $('#stats-pfr').textContent = `${st.pfrPct.toFixed(1)}%`;
+    $('#bar-pfr').style.width = `${Math.min(100, st.pfrPct)}%`;
+
+    $('#stats-hands').textContent = String(st.handsPlayed);
+    $('#stats-wins').textContent = String(st.handsWon);
+    $('#stats-3bet-cnt').textContent = String(st.threeBetCount);
+
+    $('#player-stats-modal').classList.remove('hidden');
   }
 
   // ---------- Render Pot ----------

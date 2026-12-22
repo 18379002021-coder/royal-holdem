@@ -53,6 +53,15 @@ window.PokerEngine = (() => {
       chips: startingStack,
       totalBuyIn: startingStack,
       rebuyCount: 0,
+      handsPlayed: 0,
+      handsWon: 0,
+      vpipCount: 0,
+      pfrCount: 0,
+      threeBetOpp: 0,
+      threeBetCount: 0,
+      _vpipThisHand: false,
+      _pfrThisHand: false,
+      _threeBetOppThisHand: false,
       cards: [],
       folded: false,
       allIn: false,
@@ -79,6 +88,15 @@ window.PokerEngine = (() => {
       chips: startingStack,
       totalBuyIn: startingStack,
       rebuyCount: 0,
+      handsPlayed: 0,
+      handsWon: 0,
+      vpipCount: 0,
+      pfrCount: 0,
+      threeBetOpp: 0,
+      threeBetCount: 0,
+      _vpipThisHand: false,
+      _pfrThisHand: false,
+      _threeBetOppThisHand: false,
       cards: [],
       folded: false,
       allIn: false,
@@ -292,6 +310,10 @@ window.PokerEngine = (() => {
 
       // Reset players for new hand
       this.players.forEach(p => {
+        if (!p.busted) p.handsPlayed = (p.handsPlayed || 0) + 1;
+        p._vpipThisHand = false;
+        p._pfrThisHand = false;
+        p._threeBetOppThisHand = false;
         p.cards = [];
         p.folded = p.busted;
         p.allIn = false;
@@ -440,6 +462,29 @@ window.PokerEngine = (() => {
       if (!player || player.folded || player.allIn || player.busted) return false;
 
       const toCall = Math.max(0, this.currentBet - player.roundBet);
+
+      // Track preflop stats (VPIP / PFR / 3-bet opportunity & frequency)
+      if (this.phase === 'preflop') {
+        if (this.raiseCount === 1 && !player._threeBetOppThisHand) {
+          player.threeBetOpp = (player.threeBetOpp || 0) + 1;
+          player._threeBetOppThisHand = true;
+        }
+        if ((action === 'call' && toCall > 0) || action === 'raise' || action === 'allin') {
+          if (!player._vpipThisHand) {
+            player.vpipCount = (player.vpipCount || 0) + 1;
+            player._vpipThisHand = true;
+          }
+        }
+        if (action === 'raise' || action === 'allin') {
+          if (!player._pfrThisHand) {
+            player.pfrCount = (player.pfrCount || 0) + 1;
+            player._pfrThisHand = true;
+          }
+          if (this.raiseCount === 1) {
+            player.threeBetCount = (player.threeBetCount || 0) + 1;
+          }
+        }
+      }
 
       if (action === 'fold') {
         player.folded = true;
@@ -600,6 +645,7 @@ window.PokerEngine = (() => {
       winner.chips += won;
       winner.isWinner = true;
       winner.winAmount = won;
+      winner.handsWon = (winner.handsWon || 0) + 1;
       winner.lastAction = `赢得 $${won}`;
       winner.lastActionType = 'win';
 
@@ -667,6 +713,7 @@ window.PokerEngine = (() => {
       for (const [pid, amt] of winTotals.entries()) {
         const p = this.players.find(x => x.id === pid);
         if (!p) continue;
+        p.handsWon = (p.handsWon || 0) + 1;
         p.lastAction = `赢得 $${amt}`;
         p.lastActionType = 'win';
         winnersSummary.push({
@@ -732,12 +779,26 @@ window.PokerEngine = (() => {
         board: this.board,
         revealAll: this.revealAll,
         pendingRebuy: this.pendingRebuy,
-        players: this.players.map(p => ({
-          ...p,
-          stackBB: +(p.chips / bb).toFixed(1),
-          netChips: p.chips - p.totalBuyIn,
-          netBB: +((p.chips - p.totalBuyIn) / bb).toFixed(1)
-        })),
+        players: this.players.map(p => {
+          const hp = p.handsPlayed || 0;
+          const opp = p.threeBetOpp || 0;
+          return {
+            ...p,
+            stackBB: +(p.chips / bb).toFixed(1),
+            netChips: p.chips - p.totalBuyIn,
+            netBB: +((p.chips - p.totalBuyIn) / bb).toFixed(1),
+            stats: {
+              handsPlayed: hp,
+              handsWon: p.handsWon || 0,
+              winRate: hp > 0 ? +((p.handsWon || 0) / hp * 100).toFixed(1) : 0,
+              vpipPct: hp > 0 ? +((p.vpipCount || 0) / hp * 100).toFixed(1) : 0,
+              pfrPct: hp > 0 ? +((p.pfrCount || 0) / hp * 100).toFixed(1) : 0,
+              threeBetCount: p.threeBetCount || 0,
+              threeBetOpp: opp,
+              threeBetPct: opp > 0 ? +((p.threeBetCount || 0) / opp * 100).toFixed(1) : 0
+            }
+          };
+        }),
         heroControls: this.getHeroControls(),
         summary: this.summary,
         heroBusted: this.players[0].busted

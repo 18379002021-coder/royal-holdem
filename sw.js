@@ -1,4 +1,4 @@
-const CACHE_NAME = 'royal-holdem-v6';
+const CACHE_NAME = 'royal-holdem-v7';
 const ASSETS = [
   '/',
   '/index.html',
