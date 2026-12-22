@@ -357,15 +357,15 @@
     return `$${Math.max(0, Math.round(n)).toLocaleString()}`;
   }
 
-  // Balanced seat coordinate slots (0..8) for different table sizes
+  // Symmetrical seat coordinate slots (0..8) for every table size
   const SEAT_MAPS = {
-    2: [0, 5],
-    3: [0, 3, 6],
-    4: [0, 2, 5, 7],
-    5: [0, 2, 4, 6, 8],
-    6: [0, 2, 3, 5, 6, 7],
-    7: [0, 1, 2, 4, 5, 6, 8],
-    8: [0, 1, 2, 3, 4, 6, 7, 8],
+    2: [0, 4],
+    3: [0, 2, 6],
+    4: [0, 2, 4, 6],
+    5: [0, 1, 3, 5, 7],
+    6: [0, 1, 3, 4, 5, 7],
+    7: [0, 1, 2, 3, 5, 6, 7],
+    8: [0, 1, 2, 3, 4, 5, 6, 7],
     9: [0, 1, 2, 3, 4, 5, 6, 7, 8]
   };
 
@@ -935,13 +935,23 @@
     $('#hud-phase').textContent = snap.phaseLabel;
     $('#watermark-sub').textContent = `NO LIMIT TEXAS HOLD'EM · ${snap.maxPlayers}-MAX`;
 
-    // Hero live BB profit/loss in top HUD
+    // Hero live BB profit/loss in top HUD & bottom footer strip
     const hero = snap.players[0];
     const heroBbEl = $('#hud-hero-bb');
     if (hero && heroBbEl) {
       heroBbEl.textContent = formatBB(hero.netBB, true);
       heroBbEl.classList.remove('bb-pos', 'bb-neg', 'bb-even');
       heroBbEl.classList.add(bbColorClass(hero.netBB));
+    }
+    const footerChipsEl = $('#footer-hero-chips');
+    const footerBbEl = $('#footer-hero-bb');
+    if (hero && footerChipsEl) {
+      footerChipsEl.textContent = hero.busted ? '0 · 0BB' : `${formatMoney(hero.chips)} · ${(hero.stackBB ?? 0).toFixed(0)}BB`;
+    }
+    if (hero && footerBbEl) {
+      footerBbEl.textContent = formatBB(hero.netBB, true);
+      footerBbEl.classList.remove('bb-pos', 'bb-neg', 'bb-even');
+      footerBbEl.classList.add(bbColorClass(hero.netBB));
     }
 
     renderPot(snap);
@@ -1302,8 +1312,9 @@
         const p = btn.dataset.preset;
         const potSize = Math.max(lastSnapshot.bigBlind * 2, ctrl.pot + ctrl.toCall);
         let target = ctrl.minRaiseTo;
-        if (p === 'half') target = ctrl.currentBet + Math.round(potSize * 0.5);
-        else if (p === 'threeQuarter') target = ctrl.currentBet + Math.round(potSize * 0.75);
+        if (p === 'third') target = ctrl.currentBet + Math.round(potSize * 0.33);
+        else if (p === 'half') target = ctrl.currentBet + Math.round(potSize * 0.5);
+        else if (p === 'twoThird' || p === 'threeQuarter') target = ctrl.currentBet + Math.round(potSize * 0.66);
         else if (p === 'pot') target = ctrl.currentBet + Math.round(potSize);
         else if (p === 'allin') target = ctrl.maxRaiseTo;
 

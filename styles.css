@@ -2538,98 +2538,409 @@ html, body {
   display: flex;
 }
 
-/* True forced landscape stage while playing on portrait phones (works even with iOS portrait lock ON!) */
+/* ---------- Hero Footer Strip (cleanly below buttons, zero overlap) ---------- */
+.hero-footer-strip {
+  display: none;
+  width: min(440px, 96vw);
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.footer-stat-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(16, 22, 26, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+}
+
+.footer-stat-lbl {
+  color: var(--text-muted);
+}
+
+.footer-stat-val {
+  color: #5eead4;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Portrait Mobile Poker Table (clean vertical oval, matching reference) ---------- */
 @media (max-width: 780px) and (orientation: portrait) {
-  body.is-playing {
-    overflow: hidden;
+  :root {
+    --card-w: 42px;
+    --card-h: 58px;
+    --card-w-lg: 48px;
+    --card-h-lg: 66px;
+    --card-w-sm: 28px;
+    --card-h-sm: 38px;
   }
 
-  body.is-playing #app {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    width: 100dvh;
-    height: 100dvw;
-    transform: translate(-50%, -50%) rotate(90deg);
-    transform-origin: center center;
-    overflow: hidden;
+  .app-shell {
+    background: #0a0e11;
   }
 
-  body.is-playing .top-bar {
-    height: 44px;
-    padding: 4px 12px;
+  .top-bar {
+    height: 46px;
+    padding: 4px 10px;
+    gap: 5px;
+    background: rgba(8, 12, 14, 0.95);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
 
-  body.is-playing .brand-emblem {
+  .brand-emblem {
     width: 28px;
     height: 28px;
     font-size: 15px;
-  }
-
-  body.is-playing .brand-title { font-size: 12px; }
-  body.is-playing .brand-subtitle { display: none; }
-  body.is-playing .status-pill { padding: 3px 8px; font-size: 10px; }
-  body.is-playing .hud-btn,
-  body.is-playing .icon-btn { height: 28px; padding: 0 8px; font-size: 11px; }
-  body.is-playing .hud-btn-text { display: inline; }
-
-  body.is-playing .table-stage {
-    padding: 4px 14px 6px;
-  }
-
-  body.is-playing .poker-table {
-    height: calc(100dvw - 118px);
-    width: calc(100dvh - 28px);
-  }
-
-  body.is-playing .table-rail {
-    width: 92%;
-    height: 80%;
-    padding: 10px;
-  }
-
-  body.is-playing .action-dock-wrap {
-    padding: 2px 10px 6px;
-    gap: 4px;
-  }
-
-  body.is-playing .action-dock {
-    padding: 5px 8px;
-    gap: 6px;
-    border-radius: 12px;
-  }
-
-  body.is-playing .act-btn {
-    min-width: 72px;
-    padding: 5px 10px;
     border-radius: 8px;
   }
 
-  body.is-playing .act-label { font-size: 12px; }
-  body.is-playing .act-sub { font-size: 9px; }
+  .brand-title, .brand-subtitle { display: none; }
 
-  body.is-playing .raise-panel {
-    min-width: 196px;
-    gap: 3px;
+  .table-status-pills {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .status-pill {
+    padding: 3px 7px;
+    font-size: 10px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+
+  .status-pill.bb-pnl-pill,
+  .status-pill.phase-pill {
+    display: none;
+  }
+
+  .hud-actions { gap: 4px; }
+
+  .hud-btn, .icon-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 7px;
+    font-size: 10px;
+    border-radius: 8px;
+  }
+
+  .hud-btn-text { display: none; }
+  .hud-btn-chat .hud-btn-text { display: inline; }
+
+  .table-stage {
+    flex: 1;
+    padding: 8px 6px 6px;
+    min-height: 0;
+  }
+
+  /* Vertical stadium/oval table centered nicely */
+  .poker-table {
+    width: 100%;
+    height: 100%;
+    max-width: 440px;
+    max-height: 620px;
+  }
+
+  .table-rail {
+    width: 82%;
+    height: 86%;
+    border-radius: 999px;
+    padding: 12px;
+    background: linear-gradient(180deg, #1d2429 0%, #11161a 55%, #0c0f12 100%);
+    box-shadow:
+      0 20px 48px rgba(0, 0, 0, 0.7),
+      inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  }
+
+  .table-brass-trim {
+    padding: 2px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  }
+
+  .table-felt {
+    background: radial-gradient(ellipse 72% 62% at 50% 48%, #1f6c64 0%, #134a45 55%, #0b2d2a 100%);
+  }
+
+  .felt-bet-line {
+    inset: 14px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .table-watermark { opacity: 0.14; }
+  .watermark-crown { font-size: 11px; letter-spacing: 0.3em; }
+  .watermark-title { font-size: 15px; letter-spacing: 0.16em; }
+  .watermark-sub { display: none; }
+
+  .table-center {
+    top: 47%;
+    gap: 8px;
+  }
+
+  .pot-main-pill {
+    padding: 3px 12px;
+    background: rgba(5, 10, 14, 0.45);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .pot-label { font-size: 10px; }
+  .pot-amount { font-size: 13px; color: #f4f1e8; }
+  .community-cards { gap: 4px; }
+
+  /* Perfectly SYMMETRICAL vertical oval seat positions (mirror left/right) */
+  .seat[data-pos="0"] { left: 50%; top: 89%; } /* Hero bottom center */
+  .seat[data-pos="1"] { left: 13%; top: 68%; } /* Lower left */
+  .seat[data-pos="2"] { left: 11%; top: 47%; } /* Mid left */
+  .seat[data-pos="3"] { left: 13%; top: 27%; } /* Upper left */
+  .seat[data-pos="4"] { left: 50%; top: 8%;  } /* Top center */
+  .seat[data-pos="5"] { left: 87%; top: 27%; } /* Upper right (mirrors 3) */
+  .seat[data-pos="6"] { left: 89%; top: 47%; } /* Mid right (mirrors 2) */
+  .seat[data-pos="7"] { left: 87%; top: 68%; } /* Lower right (mirrors 1) */
+  .seat[data-pos="8"] { left: 31%; top: 10%; } /* Extra top-left for 9-max */
+
+  /* For true 9-max, balance top row symmetrically */
+  .seats-layer[data-seats="9"] .seat[data-pos="4"] { left: 69%; top: 10%; }
+  .seats-layer[data-seats="9"] .seat[data-pos="8"] { left: 31%; top: 10%; }
+  .seats-layer[data-seats="9"] .seat[data-pos="1"] { left: 12%; top: 71%; }
+  .seats-layer[data-seats="9"] .seat[data-pos="7"] { left: 88%; top: 71%; }
+  .seats-layer[data-seats="9"] .seat[data-pos="2"] { left: 10%; top: 49%; }
+  .seats-layer[data-seats="9"] .seat[data-pos="6"] { left: 90%; top: 49%; }
+  .seats-layer[data-seats="9"] .seat[data-pos="3"] { left: 13%; top: 27%; }
+  .seats-layer[data-seats="9"] .seat[data-pos="5"] { left: 87%; top: 27%; }
+
+  /* Stacked avatar + compact dark card matching reference */
+  .seat-card,
+  .seats-layer[data-seats="9"] .seat-card {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 68px;
+    max-width: 78px;
+    padding: 4px 6px 5px;
+    border-radius: 11px;
+    background: rgba(20, 26, 30, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    text-align: center;
+  }
+
+  .seat.is-hero .seat-card,
+  .seats-layer[data-seats="9"] .seat.is-hero .seat-card {
+    min-width: 82px;
+    max-width: 96px;
+    padding: 5px 8px 6px;
+    border-color: rgba(242, 190, 92, 0.65);
+  }
+
+  .seat-avatar,
+  .seats-layer[data-seats="9"] .seat-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+    margin-top: -16px;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .seat.is-hero .seat-avatar {
+    display: none; /* Hero cards sit right above hero badge cleanly */
+  }
+
+  .seat-info {
+    align-items: center;
+    width: 100%;
+  }
+
+  .seat-name-row {
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .seat-name {
+    font-size: 10px;
+    max-width: 66px;
+  }
+
+  .seat-style-tag,
+  .seat-bb-pnl,
+  .seat-stack-bb {
+    display: none;
+  }
+
+  .seat-chips-row {
+    justify-content: center;
+  }
+
+  .seat-chips {
+    font-size: 11px;
+    color: #4ee6cf;
+  }
+
+  .seat-cards {
+    margin-bottom: -10px;
+  }
+
+  .seat[data-pos="0"] .seat-cards {
+    margin-bottom: -6px;
+  }
+
+  .pos-badges {
+    top: -12px;
+    right: -6px;
+  }
+
+  .pos-badge {
+    width: 17px;
+    height: 17px;
+    font-size: 8px;
+  }
+
+  .seat-action-badge {
+    font-size: 9px;
+    padding: 1px 6px;
+    bottom: -9px;
+  }
+
+  /* Bet chips neatly facing the table interior */
+  .seat[data-pos="0"] .seat-bet { top: -32px; left: 50%; transform: translateX(-50%); }
+  .seat[data-pos="1"] .seat-bet,
+  .seat[data-pos="2"] .seat-bet,
+  .seat[data-pos="3"] .seat-bet { right: -56px; left: auto; top: 38%; }
+  .seat[data-pos="5"] .seat-bet,
+  .seat[data-pos="6"] .seat-bet,
+  .seat[data-pos="7"] .seat-bet { left: -56px; right: auto; top: 38%; }
+  .seat[data-pos="4"] .seat-bet,
+  .seat[data-pos="8"] .seat-bet { bottom: -26px; left: 50%; transform: translateX(-50%); }
+
+  .seat-bet {
+    font-size: 10px;
+    padding: 2px 6px 2px 4px;
+  }
+
+  .mini-chip { width: 11px; height: 11px; }
+
+  /* Compact, modern bottom action dock matching reference */
+  .action-dock-wrap {
+    padding: 4px 10px max(10px, env(safe-area-inset-bottom));
+    gap: 6px;
+    background: #0b0f12;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .hero-hand-badge {
+    position: absolute;
+    top: -28px;
+    left: 12px;
+    padding: 2px 10px;
+    font-size: 11px;
+    background: rgba(16, 22, 26, 0.92);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #f4f1e8;
+  }
+
+  .action-dock {
+    width: 100%;
+    max-width: 440px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .raise-panel {
+    grid-column: 1 / -1;
+    order: -1;
+    width: 100%;
+    min-width: 0;
+    padding: 4px 6px;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+  }
+
+  .preset-btns {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .preset-btn {
+    flex: 1;
+    padding: 4px 2px;
+    font-size: 11px;
+    text-align: center;
+    border-radius: 6px;
+    background: #141a1e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .raise-value-box {
     padding: 2px 6px;
   }
 
-  body.is-playing .seats-layer[data-seats="9"] .seat-card,
-  body.is-playing .seat-card {
-    min-width: 104px;
-    padding: 3px 8px 3px 3px;
-    gap: 5px;
+  #raise-input {
+    width: 52px;
+    font-size: 13px !important;
   }
 
-  body.is-playing .seat-avatar,
-  body.is-playing .seats-layer[data-seats="9"] .seat-avatar {
-    width: 26px;
-    height: 26px;
+  .slider-bound { display: none; }
+  #raise-slider { height: 5px; }
+  #raise-slider::-webkit-slider-thumb { width: 18px; height: 18px; background: #fff; border-color: #141a1e; }
+
+  .act-btn {
+    min-width: 0;
+    min-height: 42px;
+    padding: 6px 4px;
+    border-radius: 9px;
+    border: none;
+  }
+
+  .act-fold {
+    background: #4084c4;
+    color: #fff;
+  }
+
+  .act-call {
+    background: #4ca372;
+    color: #fff;
+  }
+
+  .act-raise {
+    background: #b83b3b;
+    color: #fff;
+    min-width: 0;
+  }
+
+  .act-label {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .act-sub { display: none; }
+
+  .hero-footer-strip {
+    display: grid;
+  }
+
+  .waiting-bar {
+    position: static;
+    transform: none;
+    width: 100%;
+    justify-content: center;
+    padding: 7px 12px;
     font-size: 12px;
   }
 
-  body.is-playing .seat-name { font-size: 10px; max-width: 52px; }
-  body.is-playing .seat-chips { font-size: 10px; }
+  .chat-panel {
+    right: 6px;
+    left: 6px;
+    width: auto;
+    top: 52px;
+    bottom: 162px;
+  }
 }
 
 /* Compact landscape tuning for mobile phones */
@@ -2992,41 +3303,7 @@ html, body {
   }
 }
 
-/* Portrait phone forced-landscape matching rules */
-@media (max-width: 780px) and (orientation: portrait) {
-  body.is-playing {
-    --card-w: 48px;
-    --card-h: 66px;
-    --card-w-lg: 58px;
-    --card-h-lg: 80px;
-    --card-w-sm: 36px;
-    --card-h-sm: 50px;
-  }
-
-  body.is-playing .action-dock {
-    width: 100%;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  body.is-playing .act-btn {
-    flex: 1 1 0;
-    min-width: 74px;
-    min-height: 44px;
-  }
-
-  body.is-playing .act-label { font-size: 14px; }
-  body.is-playing .act-sub { display: none; }
-  body.is-playing .raise-panel { order: 0; flex: 2 1 0; min-width: 180px; }
-  body.is-playing .slider-bound { display: none; }
-  body.is-playing #raise-slider { height: 7px; }
-  body.is-playing #raise-slider::-webkit-slider-thumb { width: 20px; height: 20px; }
-  body.is-playing .seat-stack-bb,
-  body.is-playing .seat-style-tag { display: none; }
-  body.is-playing .hud-btn-text { display: none; }
-  body.is-playing .hud-btn-rebuy .hud-btn-text { display: inline; }
-}
+/* Portrait phone styles handled directly above — clean native vertical play */
 
 /* ---------- Clickable Seat & Player Stats Modal ---------- */
 .seat-card {

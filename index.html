@@ -239,9 +239,10 @@
         <div class="raise-panel">
           <div class="raise-top-row">
             <div class="preset-btns">
-              <button class="preset-btn" data-preset="half">1/2池</button>
-              <button class="preset-btn" data-preset="threeQuarter">3/4池</button>
-              <button class="preset-btn" data-preset="pot">底池</button>
+              <button class="preset-btn" data-preset="third">33%</button>
+              <button class="preset-btn" data-preset="half">50%</button>
+              <button class="preset-btn" data-preset="twoThird">66%</button>
+              <button class="preset-btn" data-preset="pot">100%</button>
               <button class="preset-btn preset-allin" data-preset="allin">全下</button>
             </div>
             <div class="raise-value-box">
@@ -261,6 +262,18 @@
           <span id="btn-raise-label" class="act-label">加注</span>
           <span id="btn-raise-sub" class="act-sub">$0 <kbd>R</kbd></span>
         </button>
+      </div>
+
+      <!-- Compact Hero Footer Strip (shows balance & net BB cleanly below buttons) -->
+      <div id="hero-footer-strip" class="hero-footer-strip">
+        <div class="footer-stat-box">
+          <span class="footer-stat-lbl">我的筹码</span>
+          <strong id="footer-hero-chips" class="footer-stat-val">$5,000 · 100BB</strong>
+        </div>
+        <div class="footer-stat-box">
+          <span class="footer-stat-lbl">累计盈亏</span>
+          <strong id="footer-hero-bb" class="footer-stat-val bb-even">0.0 BB</strong>
+        </div>
       </div>
 
       <!-- Next hand floating bar when waiting -->
