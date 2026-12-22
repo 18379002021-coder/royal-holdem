@@ -333,6 +333,7 @@ class PokerRoom:
                 "style": "human",
                 "styleName": "好友",
             }
+        is_mid_hand = self.phase not in ("idle", "showdown")
         p.update({
             "chips": self.starting_stack,
             "totalBuyIn": self.starting_stack,
@@ -348,17 +349,18 @@ class PokerRoom:
             "_pfrThisHand": False,
             "_threeBetOppThisHand": False,
             "cards": [],
-            "folded": False,
+            "spectating": is_mid_hand,
+            "folded": is_mid_hand,
             "allIn": False,
             "busted": False,
             "roundBet": 0,
             "totalBet": 0,
-            "lastAction": None,
-            "lastActionType": None,
+            "lastAction": "观战中" if is_mid_hand else None,
+            "lastActionType": "spectate" if is_mid_hand else None,
             "isWinner": False,
             "winAmount": 0,
             "handResult": None,
-            "actedThisRound": False,
+            "actedThisRound": is_mid_hand,
         })
         self.players.append(p)
         self.bump()
@@ -475,6 +477,7 @@ class PokerRoom:
         self.runout_next_time = 0.0
 
         for p in self.players:
+            p["spectating"] = False
             if not p["busted"]:
                 p["handsPlayed"] = p.get("handsPlayed", 0) + 1
             p["_vpipThisHand"] = False
@@ -836,6 +839,7 @@ class PokerRoom:
                 },
                 "cards": p["cards"] if show_cards else ([{"r": 0, "s": "s"}, {"r": 0, "s": "s"}] if p["cards"] and not p["busted"] else []),
                 "hiddenCards": (not show_cards) and bool(p["cards"]),
+                "spectating": p.get("spectating", False),
                 "folded": p["folded"],
                 "allIn": p["allIn"],
                 "busted": p["busted"],
@@ -1020,7 +1024,10 @@ class PokerHandler(SimpleHTTPRequestHandler):
                 if len(room.players) >= room.max_players:
                     return self.send_json(400, {"error": "房间已满"})
                 p = room.add_player(data.get("nickname", "好友"), is_bot=False)
-                room.add_chat("系统", f"{p['name']} 加入了牌桌", "system", -1)
+                if p.get("spectating"):
+                    room.add_chat("系统", f"{p['name']} 加入房间，本局先观战，下局自动入局", "system", -1)
+                else:
+                    room.add_chat("系统", f"{p['name']} 加入了牌桌", "system", -1)
                 return self.send_json(200, {"roomCode": code, "playerId": p["id"], "state": room.snapshot_for(p["id"])})
 
         # Room actions

@@ -998,6 +998,77 @@ html, body {
 .act-tag-raise { background: #b57b1b; color: #fff8e6; }
 .act-tag-allin { background: linear-gradient(135deg, #d93848, #8c1623); color: #fff; }
 .act-tag-win { background: linear-gradient(135deg, #f2d586, #c69730); color: #261802; }
+.act-tag-spectate { background: rgba(75, 141, 217, 0.28); color: #9ecbff; border: 1px solid rgba(110, 185, 255, 0.45); }
+
+.seat.is-spectating .seat-card {
+  opacity: 0.72;
+  border-style: dashed;
+  border-color: rgba(110, 185, 255, 0.45);
+}
+
+/* Stacked casino chip bet piles placed on the open felt (never covering cards!) */
+.seat-bet-on-felt {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 5px;
+  border-radius: 999px;
+  background: rgba(6, 12, 14, 0.78);
+  border: 1px solid rgba(242, 213, 134, 0.42);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48);
+  pointer-events: none;
+  z-index: 9;
+  white-space: nowrap;
+}
+
+.chip-stack {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.chip-disc {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.65);
+}
+
+.chip-disc.c-white { background: #e8e4da; border-color: #2f3b4a; }
+.chip-disc.c-red { background: #cf363c; }
+.chip-disc.c-blue { background: #2669b5; }
+.chip-disc.c-green { background: #1e8f61; }
+.chip-disc.c-purple { background: #7339a8; }
+.chip-disc.c-black { background: #21252c; border-color: var(--gold-bright); }
+
+.chip-bet-amt {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 780px) and (orientation: portrait) {
+  .seat-bet-on-felt {
+    padding: 1px 6px 1px 4px;
+    gap: 4px;
+  }
+  .chip-stack, .chip-disc {
+    width: 12px;
+    height: 12px;
+  }
+  .chip-bet-amt {
+    font-size: 10px;
+  }
+}
 
 /* Player bet chips sitting in front of them */
 .seat-bet {

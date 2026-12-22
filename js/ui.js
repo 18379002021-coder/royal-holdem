@@ -357,21 +357,45 @@
     return `$${Math.max(0, Math.round(n)).toLocaleString()}`;
   }
 
-  // Symmetrical seat coordinate slots (0..8) for every table size
-  const SEAT_MAPS = {
-    2: [0, 4],
-    3: [0, 2, 6],
-    4: [0, 2, 4, 6],
-    5: [0, 1, 3, 5, 7],
-    6: [0, 1, 3, 4, 5, 7],
-    7: [0, 1, 2, 3, 5, 6, 7],
-    8: [0, 1, 2, 3, 4, 5, 6, 7],
-    9: [0, 1, 2, 3, 4, 5, 6, 7, 8]
-  };
+  // Mathematical uniform ellipse placement for ANY player count 2..9
+  // Guarantees zero overlap and perfect left-right symmetry.
+  function isPortraitMobile() {
+    return window.matchMedia('(max-width: 780px) and (orientation: portrait)').matches;
+  }
 
+  function getSeatCoords(idx, count) {
+    const n = Math.max(2, Math.min(9, count || 2));
+    // Angle starts at bottom center (90 deg = PI/2) and moves clockwise evenly
+    const angle = (Math.PI / 2) + (idx * 2 * Math.PI) / n;
+    const portrait = isPortraitMobile();
+    const cx = 50;
+    const cy = portrait ? 49 : 50;
+    const rx = portrait ? 38.5 : 41;
+    const ry = portrait ? 40.5 : 41;
+
+    const x = cx + rx * Math.cos(angle);
+    const y = cy + ry * Math.sin(angle);
+
+    // Place bet chips along inner felt ring toward center (never covering cards or board)
+    const bx = portrait ? (cx + 22 * Math.cos(angle)) : (cx + 26 * Math.cos(angle));
+    const by = portrait ? (cy + 23.5 * Math.sin(angle)) : (cy + 24.5 * Math.sin(angle));
+
+    return { x, y, bx, by, angle };
+  }
+
+  function renderChipStackHtml(amount) {
+    const cls = chipColorClass(amount);
+    const layers = amount >= 1000 ? 3 : (amount >= 100 ? 2 : 1);
+    let discs = '';
+    for (let i = 0; i < layers; i++) {
+      discs += `<span class="chip-disc ${cls}" style="transform:translateY(${-i * 3}px)"></span>`;
+    }
+    return `<span class="chip-stack">${discs}</span><span class="chip-bet-amt">${formatMoney(amount)}</span>`;
+  }
+
+  // Keep SEAT_MAPS fallback helper for chat bubbles / flying chips
   function getSeatPos(idx, count) {
-    const map = SEAT_MAPS[count] || SEAT_MAPS[9];
-    return map[idx] ?? idx;
+    return idx;
   }
 
   function formatBB(bb, withSign = false) {
@@ -560,9 +584,13 @@
     snap.players.forEach((p, idx) => {
       const seat = document.createElement('div');
       seat.className = 'seat';
-      seat.dataset.pos = String(getSeatPos(idx, seatCount));
+      seat.dataset.pos = String(idx);
+      const coords = getSeatCoords(idx, seatCount);
+      seat.style.left = `${coords.x.toFixed(2)}%`;
+      seat.style.top = `${coords.y.toFixed(2)}%`;
       if (p.isHero) seat.classList.add('is-hero');
-      if (p.folded) seat.classList.add('is-folded');
+      if (p.spectating) seat.classList.add('is-spectating');
+      if (p.folded && !p.spectating) seat.classList.add('is-folded');
       if (p.busted) seat.classList.add('is-busted');
       if (snap.currentPlayerIndex === idx) seat.classList.add('is-active');
       if (p.isWinner) seat.classList.add('is-winner');
@@ -654,16 +682,17 @@
       }
 
       seat.appendChild(card);
+      layer.appendChild(seat);
 
-      // Current round bet pill
+      // Render bet chips directly on the table felt along inner ring (clear of ALL cards!)
       if (p.roundBet > 0 && snap.phase !== 'showdown') {
         const bet = document.createElement('div');
-        bet.className = 'seat-bet';
-        bet.innerHTML = `<span class="mini-chip ${chipColorClass(p.roundBet)}"></span>${formatMoney(p.roundBet)}`;
-        seat.appendChild(bet);
+        bet.className = 'seat-bet-on-felt';
+        bet.style.left = `${coords.bx.toFixed(2)}%`;
+        bet.style.top = `${coords.by.toFixed(2)}%`;
+        bet.innerHTML = renderChipStackHtml(p.roundBet);
+        layer.appendChild(bet);
       }
-
-      layer.appendChild(seat);
     });
   }
 
@@ -1530,6 +1559,9 @@
   }
 
   // ---------- Init & PWA Service Worker ----------
+  window.addEventListener('resize', () => {
+    if (lastSnapshot) renderSeats(lastSnapshot);
+  });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
