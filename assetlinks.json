@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "site.sealoshzh.royalholdem",
+        "sha256_cert_fingerprints": ["A2:1A:38:A6:A4:EC:B5:FB:32:3F:6F:C3:D4:0E:A8:DA:CF:1B:EF:11:47:CC:BB:1C:9D:D7:33:97:8B:DA:AC:52"]
+      }
+    }]
