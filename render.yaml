@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: royal-holdem
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python -u server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.0"

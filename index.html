@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>皇家德州 · Royal Hold'em</title>
+  <meta name="description" content="精美奢华风格的在线德州扑克桌面体验，支持创建好友房间、房间码加入、9人满员桌、100BB开局与<50BB补码。" />
+  <meta name="theme-color" content="#0c4232" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="皇家德州" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow ambient-glow-1"></div>
+    <div class="ambient-glow ambient-glow-2"></div>
+    <div class="ambient-vignette"></div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">♠</div>
+        <div class="brand-text">
+          <span class="brand-title">ROYAL HOLD'EM</span>
+          <span class="brand-subtitle">皇家德州扑克</span>
+        </div>
+      </div>
+
+      <div class="table-status-pills">
+        <div id="hud-room-pill" class="status-pill room-code-pill hidden" title="点击复制房间码发给朋友">
+          <span class="pill-label">房间</span>
+          <span id="hud-room-code" class="pill-value">------</span>
+        </div>
+        <div class="status-pill">
+          <span class="pill-label">局数</span>
+          <span id="hud-hand-num" class="pill-value">#1</span>
+        </div>
+        <div class="status-pill">
+          <span class="pill-label">盲注</span>
+          <span id="hud-blinds" class="pill-value">$25 / $50</span>
+        </div>
+        <div class="status-pill bb-pnl-pill" title="你的累计盈亏 (以BB计)">
+          <span class="pill-label">盈亏</span>
+          <span id="hud-hero-bb" class="pill-value bb-even">0.0 BB</span>
+        </div>
+        <div class="status-pill phase-pill">
+          <span id="hud-phase" class="pill-value">准备中</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-install-app" class="hud-btn hud-btn-install" title="下载或安装 App">
+          <span class="hud-btn-icon">⬇</span>
+          <span class="hud-btn-text">安装App</span>
+        </button>
+        <button id="btn-fullscreen" class="icon-btn" title="横屏全屏" aria-label="横屏全屏">
+          <span style="font-size:15px;">⛶</span>
+        </button>
+        <button id="btn-chat" class="hud-btn hud-btn-chat" title="牌桌聊天">
+          <span class="hud-btn-icon">💬</span>
+          <span class="hud-btn-text">聊天</span>
+          <span id="chat-badge" class="chat-badge hidden">0</span>
+        </button>
+        <button id="btn-rebuy-open" class="hud-btn hud-btn-rebuy" title="随时补充筹码">
+          <span class="hud-btn-icon">＋</span>
+          <span class="hud-btn-text">补码</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="音效开关" aria-label="音效开关">
+          <svg viewBox="0 0 24 24" class="icon icon-sound-on" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg viewBox="0 0 24 24" class="icon icon-sound-off hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-rankings" class="hud-btn" title="牌型说明">
+          <span class="hud-btn-icon">♛</span>
+          <span class="hud-btn-text">牌型</span>
+        </button>
+        <button id="btn-log" class="hud-btn" title="对局记录">
+          <span class="hud-btn-icon">☰</span>
+          <span class="hud-btn-text">记录</span>
+        </button>
+        <button id="btn-settings" class="hud-btn" title="设置">
+          <span class="hud-btn-icon">⚙</span>
+          <span class="hud-btn-text">设置</span>
+        </button>
+        <button id="btn-account-chip" class="account-chip hidden" title="点击切换/退出账号">
+          <span id="account-avatar" class="account-avatar">尊</span>
+          <span id="account-name" class="account-name">尊享玩家</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Poker Table Stage -->
+    <main class="table-stage">
+      <div id="poker-table" class="poker-table">
+        <!-- Outer Wooden/Leather Rail -->
+        <div class="table-rail">
+          <!-- Brass accent edge -->
+          <div class="table-brass-trim">
+            <!-- Felt Playing Surface -->
+            <div class="table-felt">
+              <div class="felt-texture" aria-hidden="true"></div>
+              <div class="felt-bet-line" aria-hidden="true"></div>
+
+              <!-- Watermark Emblem -->
+              <div class="table-watermark" aria-hidden="true">
+                <div class="watermark-crown">♦ ♠ ♣ ♥</div>
+                <div class="watermark-title">ROYAL HOLD'EM</div>
+                <div id="watermark-sub" class="watermark-sub">NO LIMIT TEXAS HOLD'EM · 9-MAX</div>
+              </div>
+
+              <!-- Center Deck / Pot / Board Area -->
+              <div class="table-center">
+                <!-- Pot Display -->
+                <div id="pot-container" class="pot-container">
+                  <div class="pot-main-pill">
+                    <span class="pot-chip-dot" aria-hidden="true"></span>
+                    <span class="pot-label">底池</span>
+                    <span id="total-pot" class="pot-amount">$0</span>
+                  </div>
+                  <div id="side-pots" class="side-pots"></div>
+                </div>
+
+                <!-- Community Cards (5 slots) -->
+                <div id="community-cards" class="community-cards" aria-label="公共牌">
+                  <div class="card-slot" data-slot="0"></div>
+                  <div class="card-slot" data-slot="1"></div>
+                  <div class="card-slot" data-slot="2"></div>
+                  <div class="card-slot" data-slot="3"></div>
+                  <div class="card-slot" data-slot="4"></div>
+                </div>
+
+                <!-- Live Hero Hand / Phase Banner -->
+                <div id="center-banner" class="center-banner hidden">
+                  <span id="center-banner-text"></span>
+                </div>
+              </div>
+
+              <!-- Flying chips layer -->
+              <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+              <!-- Dealer button floats dynamically near seat -->
+              <div id="dealer-button" class="dealer-button hidden" title="庄家位 (Dealer)">D</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Player Seats -->
+        <div id="seats-layer" class="seats-layer">
+          <!-- Populated dynamically by ui.js -->
+        </div>
+      </div>
+
+      <!-- Showdown Dramatic FX Canvas & Banner -->
+      <canvas id="showdown-canvas" class="showdown-canvas" aria-hidden="true"></canvas>
+      <div id="showdown-flash" class="showdown-flash hidden" aria-hidden="true"></div>
+      <div id="showdown-banner" class="showdown-banner hidden" aria-hidden="true">
+        <div class="showdown-banner-line"></div>
+        <div class="showdown-banner-text">
+          <span class="showdown-kicker">RIVER SHOWDOWN</span>
+          <span id="showdown-banner-title" class="showdown-main-title">终极摊牌</span>
+        </div>
+        <div class="showdown-banner-line"></div>
+      </div>
+
+      <!-- Floating Chat Panel -->
+      <aside id="chat-panel" class="chat-panel hidden" aria-label="牌桌聊天">
+        <div class="chat-header">
+          <span>💬 牌桌聊天室</span>
+          <button id="btn-chat-close" class="chat-close-btn" aria-label="收起聊天">✕</button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+          <div class="chat-msg system">欢迎来到皇家德州牌桌，发消息与对手交流吧！</div>
+        </div>
+        <div class="chat-quick-bar">
+          <button type="button" class="quick-chat-btn" data-quick="打得不错！">👍 好牌</button>
+          <button type="button" class="quick-chat-btn" data-quick="稳住，别急">😎 稳住</button>
+          <button type="button" class="quick-chat-btn" data-quick="这把全下了！">🔥 全下</button>
+          <button type="button" class="quick-chat-btn" data-quick="运气真好哈哈">😂 运气</button>
+        </div>
+        <form id="chat-form" class="chat-input-row">
+          <input id="chat-input" type="text" maxlength="60" placeholder="输入聊天内容，按回车发送…" autocomplete="off" />
+          <button type="submit" id="btn-chat-send" class="chat-send-btn">发送</button>
+        </form>
+      </aside>
+
+      <!-- Showdown / Winner Toast -->
+      <div id="winner-overlay" class="winner-overlay hidden" role="status" aria-live="polite">
+        <div class="winner-card">
+          <div class="winner-crown">♛</div>
+          <div id="winner-title" class="winner-title">你赢得了底池！</div>
+          <div id="winner-hand" class="winner-hand">皇家同花顺</div>
+          <div id="winner-amount" class="winner-amount">+$1,200</div>
+          <button id="btn-next-hand" class="primary-btn next-hand-btn">
+            <span>下一局</span>
+            <kbd>Space</kbd>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Action Dock -->
+    <footer class="action-dock-wrap">
+      <div id="hero-hand-badge" class="hero-hand-badge hidden">
+        <span class="hand-badge-dot"></span>
+        <span id="hero-hand-text">等待发牌</span>
+      </div>
+
+      <div id="action-dock" class="action-dock disabled">
+        <!-- Fold -->
+        <button id="btn-fold" class="act-btn act-fold" disabled>
+          <span class="act-label">弃牌</span>
+          <span class="act-sub">FOLD <kbd>F</kbd></span>
+        </button>
+
+        <!-- Check / Call -->
+        <button id="btn-call" class="act-btn act-call" disabled>
+          <span id="btn-call-label" class="act-label">过牌</span>
+          <span id="btn-call-sub" class="act-sub">CHECK <kbd>C</kbd></span>
+        </button>
+
+        <!-- Raise Controls -->
+        <div class="raise-panel">
+          <div class="raise-top-row">
+            <div class="preset-btns">
+              <button class="preset-btn" data-preset="half">1/2池</button>
+              <button class="preset-btn" data-preset="threeQuarter">3/4池</button>
+              <button class="preset-btn" data-preset="pot">底池</button>
+              <button class="preset-btn preset-allin" data-preset="allin">全下</button>
+            </div>
+            <div class="raise-value-box">
+              <span class="currency-prefix">$</span>
+              <input id="raise-input" type="number" min="0" step="10" value="0" aria-label="加注金额" />
+            </div>
+          </div>
+          <div class="raise-slider-row">
+            <span id="raise-min-label" class="slider-bound">$0</span>
+            <input id="raise-slider" type="range" min="0" max="1000" step="10" value="0" aria-label="加注滑动条" />
+            <span id="raise-max-label" class="slider-bound">$1,000</span>
+          </div>
+        </div>
+
+        <!-- Raise Confirm -->
+        <button id="btn-raise" class="act-btn act-raise" disabled>
+          <span id="btn-raise-label" class="act-label">加注</span>
+          <span id="btn-raise-sub" class="act-sub">$0 <kbd>R</kbd></span>
+        </button>
+      </div>
+
+      <!-- Next hand floating bar when waiting -->
+      <div id="waiting-bar" class="waiting-bar hidden">
+        <span id="waiting-text">等待对手行动…</span>
+        <button id="btn-room-add-bot" class="secondary-btn hidden">＋ 添加AI</button>
+        <button id="btn-room-start" class="primary-btn hidden">开始对局</button>
+        <button id="btn-rebuy" class="primary-btn hidden">立即补码 (至100BB)</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Lobby / Entry Modal -->
+  <div id="lobby-modal" class="modal-backdrop">
+    <div class="lobby-card">
+      <div class="lobby-emblem" aria-hidden="true">♠</div>
+      <h1 class="lobby-title">ROYAL HOLD'EM</h1>
+      <p class="lobby-subtitle">皇家德州扑克 · 最高 9 人桌 · 开局 100BB</p>
+
+      <div class="lobby-form">
+        <!-- Simple Local Account Login / Register -->
+        <div id="auth-box" class="auth-box">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-auth-mode="login">登录账号</button>
+            <button type="button" class="auth-tab" data-auth-mode="register">注册新号</button>
+          </div>
+          <div id="auth-fields" class="auth-fields">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="auth-username">账号</label>
+                <input id="auth-username" type="text" maxlength="16" placeholder="输入用户名" autocomplete="username" />
+              </div>
+              <div class="form-group">
+                <label for="auth-password">密码</label>
+                <input id="auth-password" type="password" maxlength="24" placeholder="输入密码" autocomplete="current-password" />
+              </div>
+            </div>
+            <div class="auth-actions-row">
+              <span id="auth-msg" class="auth-msg">账号数据自动保存在本地浏览器</span>
+              <button type="button" id="btn-auth-submit" class="secondary-btn auth-submit-btn">立即登录</button>
+            </div>
+          </div>
+          <div id="auth-logged-in" class="auth-logged-in hidden">
+            <div class="auth-user-info">
+              <span id="auth-user-badge" class="auth-user-badge">已登录：player</span>
+              <span id="auth-user-stats" class="auth-user-stats">历史盈亏 0.0 BB</span>
+            </div>
+            <button type="button" id="btn-auth-logout" class="text-btn">退出登录</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-nickname">牌桌昵称</label>
+          <input id="input-nickname" type="text" maxlength="14" value="尊享玩家" placeholder="输入昵称" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="select-max-players">牌桌人数 (上限9人)</label>
+            <select id="select-max-players">
+              <option value="2">2 人 (单挑)</option>
+              <option value="4">4 人</option>
+              <option value="6">6 人桌</option>
+              <option value="8">8 人桌</option>
+              <option value="9" selected>9 人满员桌</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="select-blinds">盲注级别</label>
+            <select id="select-blinds">
+              <option value="10,20">$10 / $20</option>
+              <option value="25,50" selected>$25 / $50</option>
+              <option value="50,100">$50 / $100</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lobby-stack-banner">
+          <span>开局初始筹码（固定）</span>
+          <strong id="lobby-stack-preview">100 BB（$5,000）</strong>
+        </div>
+
+        <div class="form-group">
+          <label>牌桌绒面</label>
+          <div class="theme-picker">
+            <button type="button" class="theme-chip active" data-theme-pick="emerald">
+              <span class="swatch swatch-emerald"></span>祖母绿
+            </button>
+            <button type="button" class="theme-chip" data-theme-pick="sapphire">
+              <span class="swatch swatch-sapphire"></span>皇家蓝
+            </button>
+            <button type="button" class="theme-chip" data-theme-pick="burgundy">
+              <span class="swatch swatch-burgundy"></span>酒红丝绒
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="join-room-row" class="form-group hidden">
+        <label for="input-room-code">输入好友房间码（6位）</label>
+        <input id="input-room-code" type="text" maxlength="6" placeholder="例如：A8K3F9" style="text-transform:uppercase;letter-spacing:0.22em;font-weight:700;text-align:center;" />
+      </div>
+
+      <div id="lobby-error" class="lobby-error hidden"></div>
+
+      <div class="lobby-mode-btns">
+        <button id="btn-create-room" class="primary-btn start-btn">
+          创建房间（生成码）
+        </button>
+        <div class="lobby-sub-btns">
+          <button id="btn-join-room-toggle" class="secondary-btn">输入房间码加入</button>
+          <button id="btn-start-game" class="secondary-btn">单机练习</button>
+        </div>
+      </div>
+
+      <div class="lobby-features">
+        <span>✦ 3D 翻牌动画</span>
+        <span>✦ 真实边池结算</span>
+        <span>✦ 智能人格 AI</span>
+        <span>✦ 实时牌型提示</span>
+      </div>
+
+      <button type="button" id="btn-lobby-install" class="lobby-install-bar">
+        <span>⬇ 下载 / 安装皇家德州 App（手机·电脑通用）</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Hand Rankings Drawer / Modal -->
+  <div id="rankings-modal" class="modal-backdrop hidden">
+    <div class="dialog-card rankings-card">
+      <div class="dialog-header">
+        <h2>牌型大小说明</h2>
+        <button class="close-btn" data-close="rankings-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="rankings-list" id="rankings-list"></div>
+    </div>
+  </div>
+
+  <!-- Action Log Drawer / Modal -->
+  <div id="log-modal" class="modal-backdrop hidden">
+    <div class="dialog-card log-card">
+      <div class="dialog-header">
+        <h2>对局记录</h2>
+        <button class="close-btn" data-close="log-modal" aria-label="关闭">✕</button>
+      </div>
+      <div id="action-log-list" class="action-log-list">
+        <div class="log-empty">暂无对局记录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rebuy / Top-up Modal -->
+  <div id="rebuy-modal" class="modal-backdrop hidden">
+    <div class="dialog-card rebuy-card">
+      <div class="dialog-header">
+        <h2>筹码补码</h2>
+        <button class="close-btn" data-close="rebuy-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="rebuy-stats">
+        <div class="rebuy-stat-box">
+          <span class="stat-label">当前筹码</span>
+          <span id="rebuy-current-chips" class="stat-val">$5,000</span>
+          <span id="rebuy-current-bb" class="stat-sub">100.0 BB</span>
+        </div>
+        <div class="rebuy-stat-box">
+          <span class="stat-label">累计买入</span>
+          <span id="rebuy-total-buyin" class="stat-val">$5,000</span>
+          <span id="rebuy-total-buyin-bb" class="stat-sub">100.0 BB</span>
+        </div>
+        <div class="rebuy-stat-box">
+          <span class="stat-label">累计盈亏</span>
+          <span id="rebuy-net-bb" class="stat-val bb-even">0.0 BB</span>
+          <span id="rebuy-net-cash" class="stat-sub">$0</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>快捷补码（仅 &lt;50BB 可补，上限 100BB）</label>
+        <div class="rebuy-presets">
+          <button type="button" class="preset-btn" data-rebuy-preset="top100">补至 100BB</button>
+          <button type="button" class="preset-btn" data-rebuy-preset="20">+20 BB</button>
+          <button type="button" class="preset-btn" data-rebuy-preset="50">+50 BB</button>
+          <button type="button" class="preset-btn" data-rebuy-preset="max">最大可补</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="input-rebuy-bb">自定义补码数量（BB）</label>
+        <div class="rebuy-input-row">
+          <input id="input-rebuy-bb" type="number" min="1" max="100" step="5" value="50" />
+          <span id="rebuy-cash-preview" class="rebuy-cash-preview">≈ $2,500</span>
+        </div>
+      </div>
+
+      <p id="rebuy-note" class="rebuy-note">规则：仅当筹码归零或小于 50BB 时允许补码，补后总筹码不超过 100BB。</p>
+
+      <button id="btn-confirm-rebuy" class="primary-btn start-btn">确认补码</button>
+    </div>
+  </div>
+
+  <!-- Install / Download App Modal -->
+  <div id="install-modal" class="modal-backdrop hidden">
+    <div class="dialog-card install-card">
+      <div class="dialog-header">
+        <h2>下载 / 安装皇家德州 App</h2>
+        <button class="close-btn" data-close="install-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="install-body">
+        <button type="button" id="btn-pwa-install-now" class="primary-btn start-btn hidden">
+          立即安装到桌面 / 主屏幕
+        </button>
+
+        <a href="/download/app" class="install-download-card" download="皇家德州-好友联机包.zip">
+          <div class="dl-icon">💻</div>
+          <div class="dl-info">
+            <strong>下载电脑版 App 安装包（.zip）</strong>
+            <span>Windows 解压双击「启动皇家德州App.bat」直接玩</span>
+          </div>
+          <span class="dl-arrow">⬇</span>
+        </a>
+
+        <div class="install-guide-box">
+          <div class="guide-row">
+            <span class="guide-tag">苹果手机</span>
+            <span>Safari 点底部 <b>分享 ↑</b> → <b>添加到主屏幕</b></span>
+          </div>
+          <div class="guide-row">
+            <span class="guide-tag">安卓手机</span>
+            <span>浏览器点右上 <b>⋮ 菜单</b> → <b>安装应用 / 添加到主屏幕</b></span>
+          </div>
+          <div class="guide-row">
+            <span class="guide-tag">电脑浏览器</span>
+            <span>Chrome / Edge 地址栏最右侧点 <b>安装图标</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Landscape Rotate Prompt (Shown automatically on portrait phones) -->
+  <div id="rotate-overlay" class="rotate-overlay" aria-live="polite">
+    <div class="rotate-card">
+      <div class="rotate-phone-icon">📱</div>
+      <h2>请将手机横屏游玩</h2>
+      <p>皇家德州 9 人桌采用横屏宽幅设计，横屏体验更佳、视野更完整。</p>
+      <button type="button" id="btn-try-landscape" class="primary-btn">一键切换横屏全屏</button>
+      <button type="button" id="btn-dismiss-rotate" class="secondary-btn">直接继续游玩</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="dialog-card settings-card">
+      <div class="dialog-header">
+        <h2>牌桌设置</h2>
+        <button class="close-btn" data-close="settings-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="form-group">
+          <label>牌桌绒面风格</label>
+          <div class="theme-picker">
+            <button type="button" class="theme-chip active" data-theme-pick="emerald">
+              <span class="swatch swatch-emerald"></span>祖母绿
+            </button>
+            <button type="button" class="theme-chip" data-theme-pick="sapphire">
+              <span class="swatch swatch-sapphire"></span>皇家蓝
+            </button>
+            <button type="button" class="theme-chip" data-theme-pick="burgundy">
+              <span class="swatch swatch-burgundy"></span>酒红丝绒
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="select-speed">对局节奏</label>
+          <select id="select-speed">
+            <option value="fast">快速</option>
+            <option value="normal" selected>标准</option>
+            <option value="relaxed">舒缓</option>
+          </select>
+        </div>
+
+        <div class="settings-toggle-row">
+          <span>音效反馈</span>
+          <input id="toggle-sound" type="checkbox" checked />
+        </div>
+
+        <div class="settings-toggle-row">
+          <span>显示实时牌型提示</span>
+          <input id="toggle-hints" type="checkbox" checked />
+        </div>
+
+        <div class="settings-footer">
+          <button id="btn-restart-table" class="secondary-btn">重置整桌筹码</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/evaluator.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

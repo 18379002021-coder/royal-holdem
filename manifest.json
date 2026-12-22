@@ -1,0 +1,25 @@
+{
+  "name": "皇家德州 · Royal Hold'em",
+  "short_name": "皇家德州",
+  "description": "支持好友建房联机、房间码加入、9人满员桌与100BB补码的精美德州扑克App",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070b0f",
+  "theme_color": "#0c4232",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
